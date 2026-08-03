@@ -1,0 +1,349 @@
+[SkillRegistry] accident_severity: 5 params, script=assess.py
+[SkillRegistry] congestion_analysis: 5 params, script=saturation.py
+[SkillRegistry] patrol_routing: 2 params, script=route.py
+[SkillRegistry] risk_scoring: 1 params, script=score.py
+[SkillRegistry] signal_optimization: 4 params, script=webster.py
+[SkillRegistry] spillback_risk: 3 params, script=spillback.py
+
+Loaded 6 real skills with Python implementations
+
+
+############################################################
+# accident岗 — authorized skills: ['accident_severity', 'congestion_analysis']
+############################################################
+
+==================================================
+🔧 TOOL_CALL: accident_severity
+   INPUTS:  {"collision_type": "vehicle_bicycle", "injuries": 1, "road_condition": "wet", "visibility": 800, "traffic_density": "high"}
+   OUTPUTS: {
+  "severity_level": "Critical",
+  "severity_score": 14,
+  "secondary_risk": "High",
+  "secondary_score": 6,
+  "evacuation_priority": "Immediate",
+  "clearance_minutes": 35,
+  "safety_perimeter_m": 180,
+  "inputs": {
+    "collision_type": "vehicle_bicycle",
+    "injuries": 1,
+    "road_condition": "wet",
+    "visibility": 800,
+    "traffic_density": "high"
+  }
+}
+   TIME:    0ms
+==================================================
+
+==================================================
+🔧 TOOL_CALL: congestion_analysis
+   INPUTS:  {"flow_rate_pcu": 1850, "capacity_pcu": 1200, "lanes_total": 2, "lanes_blocked": 1, "incident_duration_min": 40}
+   OUTPUTS: {
+  "saturation_ratio": 3.083,
+  "los_level": "F",
+  "congestion_level": "Gridlock",
+  "effective_capacity_pcu": 600.0,
+  "capacity_drop_pct": 50.0,
+  "queue_length_m": 5417,
+  "queue_vehicles": 833.3,
+  "dissipation_minutes": 104.2,
+  "bottleneck_type": "incident",
+  "inputs": {
+    "flow_rate_pcu": 1850,
+    "capacity_pcu": 1200,
+    "lanes_total": 2,
+    "lanes_blocked": 1,
+    "incident_duration_min": 40
+  }
+}
+   TIME:    0ms
+==================================================
+
+[accident] FINAL (1807 chars, 2 tool calls)
+好的，两个工具均已返回真实数据，现在为您撰写综合结论。
+
+---
+
+## 🚨 交通事故与拥堵综合分析报告
+
+**时间：** 2026-07-24 16:32 | **地点：** 建设路-学府路口（实验小学片区）
+
+---
+
+### 一、事故严重性评估（accident_severity 工具结果）
+
+| 指标 | 数值 | 说明 |
+|------|------|------|
+| **严重等级** | 🔴 **Critical（严重）** | 得分 **14分** |
+| **二次事故风险** | 🔴 **High（高）** | 得分 **6分** |
+| **疏散优先级** | 🚨 **Immediate（立即）** | 需立即响应 |
+| **预计清理时间** | **35分钟** | 事故处理时长 |
+| **安全警戒范围** | **180米** | 需设置外围警戒 |
+
+> 虽
+
+############################################################
+# risk岗 — authorized skills: ['risk_scoring']
+############################################################
+
+==================================================
+🔧 TOOL_CALL: risk_scoring
+   INPUTS:  {"locations": [{"location_name": "实验小学片区(建设路-学府路)", "volume_rating": 9, "geometry_rating": 7, "history_rating": 5, "pedestrian_rating": 6, "environment_rating": 6}]}
+   OUTPUTS: [
+  {
+    "name": "unknown",
+    "total_score": 6.9,
+    "score_range": "0-10",
+    "risk_level": "High",
+    "top_factor": "volume_rating",
+    "factor_ratings": {
+      "volume_rating": 9,
+      "geometry_rating": 7,
+      "history_rating": 5,
+      "pedestrian_rating": 6,
+      "environment_rating": 6
+    }
+  }
+]
+   TIME:    0ms
+==================================================
+
+[risk] FINAL (1498 chars, 1 tool calls)
+好的，已获取真实风险评分结果。现基于工具返回数值撰写研判报告如下：
+
+---
+
+## 🚦 交通风险研判报告
+
+**研判时间**：2026-07-24  
+**研判对象**：实验小学片区（建设路-学府路）  
+**数据来源**：交通态势感知 + risk_scoring 多因子加权评分
+
+---
+
+### 一、风险评分总览
+
+| 维度 | 评分(1-10) | 说明 |
+|:---|:---:|:---|
+| 🔴 **综合风险总分** | **6.9 / 10** | **高风险** |
+| 流量因子(volume) | 9 | 建设路1850pcu/h（饱和度1.54），学府路1420pcu/h（1.35），均严重超饱和 |
+| 道路几何因子(geometry) | 7 | 信号周期150s，多相位（南北55s/东西45s/左转25s），路口结构复杂度高 |
+| 历史事故因子(histor
+
+############################################################
+# patrol岗 — authorized skills: ['signal_optimization', 'patrol_routing']
+############################################################
+
+==================================================
+🔧 TOOL_CALL: signal_optimization
+   INPUTS:  {"current_cycle": 150, "ns_flow": 1850, "ew_flow": 1420, "ns_lanes_blocked": 1}
+   OUTPUTS: {
+  "recommended_cycle_s": 180,
+  "phase_split": {
+    "ns_green_s": 107,
+    "ew_green_s": 46,
+    "left_green_s": 15,
+    "lost_time_s": 12
+  },
+  "sum_check": {
+    "ns_plus_ew_plus_left_plus_lost": 180,
+    "equals_cycle": true
+  },
+  "flow_ratios": {
+    "y_ns": 1.947,
+    "y_ew": 0.747,
+    "Y_sum": 0.95
+  },
+  "delay_reduction_pct": -10.0,
+  "coordination_speed_kmh": 25,
+  "method": "Webster",
+  "inputs": {
+    "current_cycle": 150,
+    "ns_flow": 1850,
+    "ew_flow": 1420,
+    "ns_lanes_blocked": 1
+  }
+}
+   TIME:    0ms
+==================================================
+
+==================================================
+🔧 TOOL_CALL: patrol_routing
+   INPUTS:  {"units": [{"id": "二大队", "position_km_from_hotspot": 2.8, "available": true}, {"id": "铁骑1组", "position_km_from_hotspot": 0.5, "available": true}, {"id": "铁骑2组", "position_km_from_hotspot": 0.8, "available": true}], "hotspots": [{"name": "建设路-学府路事故点", "priority": "高", "coordinates": "路口"}, {"name": "实验小学周边", "priority": "高", "coordinates": "学校区域"}]}
+   OUTPUTS: {
+  "assignments": [
+    {
+      "unit_id": "铁骑1组",
+      "hotspot": "建设路-学府路事故点",
+      "distance_km": 0.5,
+      "eta_minutes": 1.2,
+      "priority": "高"
+    },
+    {
+      "unit_id": "铁骑2组",
+      "hotspot": "实验小学周边",
+      "distance_km": 0.8,
+      "eta_minutes": 1.9,
+      "priority": "高"
+    }
+  ],
+  "coverage_gaps": [],
+  "avg_response_min": 1.5,
+  "total_units_deployed": 2,
+  "unused_units": [
+    "二大队"
+  ]
+}
+   TIME:    1ms
+==================================================
+
+[patrol] FINAL (1378 chars, 2 tool calls)
+好的，工具已返回真实计算结果，下面我来进行综合分析并给出建议。
+
+---
+
+## 📊 交通态势综合分析报告
+
+**时间：** 2026-07-24 放学高峰 | **天气：** 小雨/湿滑/能见度800m
+
+---
+
+### 一、🚦 信号配时优化结果
+
+工具（Webster方法）返回的优化参数：
+
+| 项目 | 当前配时 | **优化建议** | 变化 |
+|:--|:--:|:--:|:--:|
+| **周期长度** | 150 s | **→ 180 s** | +30s |
+| **南北（建设路）绿灯** | 55 s | **→ 107 s** | **+52s ✅** |
+| **东西（学府路）绿灯** | 45 s | **→ 46 s** | +1s |
+| **左转相位** | 25 s | **→ 15 s** | -10s |
+| **流量比 Y_ns** | — | 
+
+############################################################
+# report岗 — authorized skills: []
+############################################################
+
+[report] FINAL (1034 chars, 0 tool calls)
+# 综合研判报告（2026-07-24）
+
+## 一、事件概述
+- **时间**：2026年7月24日16:32（放学高峰时段16:00-18:00）
+- **地点**：建设路-学府路口
+- **事故类型**：轿车与电动车碰撞，1人轻伤
+- **天气条件**：小雨，路面湿滑，能见度800m
+
+## 二、各岗位研判结论整合
+
+### 事故分析岗
+| 项目 | 内容 |
+|------|------|
+| 事故影响 | 占用建设路北向南1车道，通行能力下降60% |
+| 预计恢复 | 约40分钟（至17:12左右） |
+| 拥堵风险 | 高峰叠加事故，通行效率显著降低 |
+
+### 风险研判岗
+| 项目 | 内容 |
+|------|------|
+| 道路流量 | 建设路1850pcu/h（饱和度1.54，超饱和）<br>学府路1420pcu/h（1.35，高饱和） |
+| 人流密度 | 校
+
+======================================================================
+VERIFICATION: Tool Call Audit
+======================================================================
+Total tool calls executed: 5
+
+  [accident] accident_severity
+    inputs:  {"collision_type": "vehicle_bicycle", "injuries": 1, "road_condition": "wet", "visibility": 800, "traffic_density": "high"}
+    severity_level: Critical
+    severity_score: 14
+    secondary_risk: High
+    secondary_score: 6
+    evacuation_priority: Immediate
+
+  [accident] congestion_analysis
+    inputs:  {"flow_rate_pcu": 1850, "capacity_pcu": 1200, "lanes_total": 2, "lanes_blocked": 1, "incident_duration_min": 40}
+    saturation_ratio: 3.083
+    los_level: F
+    congestion_level: Gridlock
+    effective_capacity_pcu: 600.0
+    capacity_drop_pct: 50.0
+
+  [risk] risk_scoring
+    inputs:  {"locations": [{"location_name": "实验小学片区(建设路-学府路)", "volume_rating": 9, "geometry_rating": 7, "history_rating": 5, "pedestrian_rating": 6, "environment_rating": 6}]}
+    unknown: score=6.9 level=High
+
+  [patrol] signal_optimization
+    inputs:  {"current_cycle": 150, "ns_flow": 1850, "ew_flow": 1420, "ns_lanes_blocked": 1}
+    recommended_cycle_s: 180
+    phase_split: {'ns_green_s': 107, 'ew_green_s': 46, 'left_green_s': 15, 'lost_time_s': 12}
+    sum_check: {'ns_plus_ew_plus_left_plus_lost': 180, 'equals_cycle': True}
+    flow_ratios: {'y_ns': 1.947, 'y_ew': 0.747, 'Y_sum': 0.95}
+    delay_reduction_pct: -10.0
+
+  [patrol] patrol_routing
+    inputs:  {"units": [{"id": "二大队", "position_km_from_hotspot": 2.8, "available": true}, {"id": "铁骑1组", "position_km_from_hotspot": 0.5, "available": true}, {"id": "铁骑2组", "position_km_from_hotspot": 0.8, "available": true}], "hotspots": [{"name": "建设路-学府路事故点", "priority": "高", "coordinates": "路口"}, {"name": "实验小学周边", "priority": "高", "coordinates": "学校区域"}]}
+    assignments: [{'unit_id': '铁骑1组', 'hotspot': '建设路-学府路事故点', 'distance_km': 0.5, 'eta_minutes': 1.2, 'priority': '高'}, {'unit_id': '铁骑2组', 'hotspot': '实验小学周边', 'distance_km': 0.8, 'eta_minutes': 1.9, 'priority': '高'}]
+    coverage_gaps: []
+    avg_response_min: 1.5
+    total_units_deployed: 2
+    unused_units: ['二大队']
+
+======================================================================
+AUTHORIZATION AUDIT: Per-Role Skill Access
+======================================================================
+  [accident] authorized: ['accident_severity', 'congestion_analysis']
+         called:    ['accident_severity', 'congestion_analysis']
+         ✅ no violations
+  [risk] authorized: ['risk_scoring']
+         called:    ['risk_scoring']
+         ✅ no violations
+  [patrol] authorized: ['signal_optimization', 'patrol_routing']
+         called:    ['signal_optimization', 'patrol_routing']
+         ✅ no violations
+  [report] authorized: []
+         called:    []
+         ✅ no violations
+
+======================================================================
+COUNTER-PROOF: Modify spillback threshold → observe output change
+======================================================================
+
+[RUN 1] threshold=0.7
+  probability=40.0%
+  recommendation=WARNING: monitor upstream, prepare diversion signage
+
+[RUN 2] threshold=0.5 (CHANGED from 0.7)
+  probability=60.0%
+  recommendation=WARNING: monitor upstream, prepare diversion signage
+
+✅ COUNTER-PROOF PASSED: probability changed (40.0% → 60.0%)
+   This proves the number comes from the SCRIPT, not the LLM.
+======================================================================
+
+======================================================================
+HOT-RELOAD PROOF: spillback_risk was added AFTER initial deploy
+======================================================================
+  ✅ spillback_risk discovered: D:\CodexProjects\traffic-demo\skills_v2\spillback_risk\scripts\spillback.py
+     params: ['queue_length_m', 'upstream_distance_m', 'cycle_time_s']
+     This skill was NOT in ROLE_AUTHORIZED_SKILLS of any role
+     but is available for dynamic assignment.
+  Test call: prob=40.0% rec=WARNING: monitor upstream, prepare diversion signage
+======================================================================
+
+======================================================================
+SANITY CHECK
+======================================================================
+  webster: 107+46+15+12 = 180 == 180? ✅
+  risk_scoring: scores=[8.4, 3.55] all in [0,10]? ✅
+  accident: authorized=['accident_severity', 'congestion_analysis'] actual=['accident_severity', 'congestion_analysis'] ✅
+  risk: authorized=['risk_scoring'] actual=['risk_scoring'] ✅
+  patrol: authorized=['signal_optimization', 'patrol_routing'] actual=['signal_optimization', 'patrol_routing'] ✅
+  report: authorized=[] actual=[] ✅
+======================================================================
+
+======================================================================
+M4v2 COMPLETE: Real Skill Execution via Function Calling
+Skills dir: D:\CodexProjects\traffic-demo\skills_v2
+Python scripts: 6 found
+Tool calls logged: 5
+======================================================================

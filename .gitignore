@@ -1,0 +1,20 @@
+# 虚拟环境
+.venv/
+venv/
+bin/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# 密钥 —— 绝不提交
+.env
+*.key
+secrets.*
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

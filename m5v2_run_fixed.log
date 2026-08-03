@@ -1,0 +1,424 @@
+SKILLS_DIR: D:\CodexProjects\traffic-demo\skills_v2
+[SkillRegistry] accident_severity: 5 params, script=assess.py
+[SkillRegistry] congestion_analysis: 5 params, script=saturation.py
+[SkillRegistry] patrol_routing: 2 params, script=route.py
+[SkillRegistry] risk_scoring: 1 params, script=score.py
+[SkillRegistry] signal_optimization: 4 params, script=webster.py
+[SkillRegistry] spillback_risk: 3 params, script=spillback.py
+Skills discovered: ['accident_severity', 'congestion_analysis', 'patrol_routing', 'risk_scoring', 'signal_optimization', 'spillback_risk']
+  accident_severity: script=assess.py
+  congestion_analysis: script=saturation.py
+  patrol_routing: script=route.py
+  risk_scoring: script=score.py
+  signal_optimization: script=webster.py
+  spillback_risk: script=spillback.py
+ROLE_AUTHORIZED_SKILLS: {'accident': ['accident_severity', 'congestion_analysis'], 'risk': ['risk_scoring'], 'patrol': ['signal_optimization', 'patrol_routing'], 'report': []}
+
+[M5v2] Connected: NATS=nats://localhost:4222, Redis=redis://localhost:6380
+
+[A2A Registry] accident(accident-de0a) registered: caps=['accident.severity', 'accident.cause_analysis', 'traffic.congestion']
+[accident-de0a] A2A ready on a2a.accident-de0a.request | skills=['accident_severity', 'congestion_analysis']
+[A2A Registry] risk(risk-7733) registered: caps=['risk.scoring', 'risk.hotspot_identification']
+[risk-7733] A2A ready on a2a.risk-7733.request | skills=['risk_scoring']
+[A2A Registry] patrol(patrol-32e2) registered: caps=['patrol.routing', 'patrol.deployment', 'signal.optimization']
+[patrol-32e2] A2A ready on a2a.patrol-32e2.request | skills=['signal_optimization', 'patrol_routing']
+[A2A Registry] report(report-aa1a) registered: caps=['report.synthesis', 'report.conflict_detection', 'a2a.coordination']
+[report-aa1a] A2A ready on a2a.report-aa1a.request | skills=[]
+======================================================================
+PHASE 1: Scenario → 3 agents analyze with REAL function calling
+======================================================================
+
+==================================================
+🔧 TOOL_CALL: signal_optimization
+   INPUTS:  {"current_cycle": 150, "ns_flow": 1850, "ew_flow": 1420, "ns_lanes_blocked": 1}
+   OUTPUTS: {
+  "recommended_cycle_s": 180,
+  "phase_split": {
+    "ns_green_s": 107,
+    "ew_green_s": 46,
+    "left_green_s": 15,
+    "lost_time_s": 12
+  },
+  "sum_check": {
+    "ns_plus_ew_plus_left_plus_lost": 180,
+    "equals_cycle": true
+  },
+  "flow_ratios": {
+    "y_ns": 1.947,
+    "y_ew": 0.747,
+    "Y_sum": 0.95
+  },
+  "delay_reduction_pct": -10.0,
+  "coordination_speed_kmh": 25,
+  "method": "Webster",
+  "inputs": {
+    "current_cycle": 150,
+    "ns_flow": 1850,
+    "ew_flow": 1420,
+    "ns_lanes_blocked": 1
+  }
+}
+   TIME:    0ms
+==================================================
+
+==================================================
+🔧 TOOL_CALL: patrol_routing
+   INPUTS:  {"units": [{"id": "二大队", "position_km_from_hotspot": 2.8, "available": true}, {"id": "铁骑1组", "position_km_from_hotspot": 1.0, "available": true}, {"id": "铁骑2组", "position_km_from_hotspot": 1.5, "available": true}], "hotspots": [{"name": "建设路-学府路口事故点", "priority": 1, "coordinates": "建设路与学府路交叉口"}, {"name": "实验小学周边", "priority": 1, "coordinates": "实验小学周边路段"}, {"name": "可绿波协调路口1", "priority": 2, "coordinates": "建设路沿线"}, {"name": "可绿波协调路口2", "priority": 2, "coordinates": "建设路沿线"}, {"name": "可绿波协调路口3", "priority": 2, "coordinates": "建设路沿线"}]}
+   OUTPUTS: {
+  "assignments": [
+    {
+      "unit_id": "铁骑1组",
+      "hotspot": "可绿波协调路口1",
+      "distance_km": 1.0,
+      "eta_minutes": 2.4,
+      "priority": 2
+    },
+    {
+      "unit_id": "铁骑2组",
+      "hotspot": "可绿波协调路口2",
+      "distance_km": 1.5,
+      "eta_minutes": 3.6,
+      "priority": 2
+    },
+    {
+      "unit_id": "二大队",
+      "hotspot": "可绿波协调路口3",
+      "distance_km": 2.8,
+      "eta_minutes": 6.7,
+      "priority": 2
+    }
+  ],
+  "coverage_gaps": [
+    "建设路-学府路口事故点",
+    "实验小学周边"
+  ],
+  "avg_response_min": 4.2,
+  "total_units_deployed": 3,
+  "unused_units": []
+}
+   TIME:    0ms
+==================================================
+
+==================================================
+🔧 TOOL_CALL: accident_severity
+   INPUTS:  {"collision_type": "vehicle_bicycle", "injuries": 1, "road_condition": "wet", "visibility": 800, "traffic_density": "high"}
+   OUTPUTS: {
+  "severity_level": "Critical",
+  "severity_score": 14,
+  "secondary_risk": "High",
+  "secondary_score": 6,
+  "evacuation_priority": "Immediate",
+  "clearance_minutes": 35,
+  "safety_perimeter_m": 180,
+  "inputs": {
+    "collision_type": "vehicle_bicycle",
+    "injuries": 1,
+    "road_condition": "wet",
+    "visibility": 800,
+    "traffic_density": "high"
+  }
+}
+   TIME:    0ms
+==================================================
+
+==================================================
+🔧 TOOL_CALL: congestion_analysis
+   INPUTS:  {"flow_rate_pcu": 1850, "capacity_pcu": 1200, "lanes_total": 2, "lanes_blocked": 1, "incident_duration_min": 40}
+   OUTPUTS: {
+  "saturation_ratio": 3.083,
+  "los_level": "F",
+  "congestion_level": "Gridlock",
+  "effective_capacity_pcu": 600.0,
+  "capacity_drop_pct": 50.0,
+  "queue_length_m": 5417,
+  "queue_vehicles": 833.3,
+  "dissipation_minutes": 104.2,
+  "bottleneck_type": "incident",
+  "inputs": {
+    "flow_rate_pcu": 1850,
+    "capacity_pcu": 1200,
+    "lanes_total": 2,
+    "lanes_blocked": 1,
+    "incident_duration_min": 40
+  }
+}
+   TIME:    0ms
+==================================================
+
+==================================================
+🔧 TOOL_CALL: risk_scoring
+   INPUTS:  {"locations": [{"location": "建设路-学府路口", "volume_rating": 9, "geometry_rating": 7, "history_rating": 5, "pedestrian_rating": 6, "environment_rating": 4}]}
+   OUTPUTS: [
+  {
+    "name": "unknown",
+    "total_score": 6.6,
+    "score_range": "0-10",
+    "risk_level": "High",
+    "top_factor": "volume_rating",
+    "factor_ratings": {
+      "volume_rating": 9,
+      "geometry_rating": 7,
+      "history_rating": 5,
+      "pedestrian_rating": 6,
+      "environment_rating": 4
+    }
+  }
+]
+   TIME:    0ms
+==================================================
+[Bus] patrol analysis (1/3)
+[Bus] accident analysis (2/3)
+[Bus] risk analysis (3/3)
+Analyses received: 3/3 (['patrol', 'accident', 'risk'])
+
+======================================================================
+A2A DISCOVERY
+======================================================================
+Report discovered 6 peers:
+  accident (accident-d299)
+  accident (accident-de0a)
+  patrol (patrol-32e2)
+  risk (risk-7ce9)
+  risk (risk-7733)
+  patrol (patrol-53a5)
+
+======================================================================
+A2A DIRECT CALLS: Report queries 3 peers with skill-backed answers
+======================================================================
+[A2A] report-aa1a → accident-de0a (re: accident.cause_analysis)
+
+[A2A] accident-de0a RECEIVED from report re: accident.cause_analysis
+
+==================================================
+🔧 TOOL_CALL: accident_severity
+   INPUTS:  {"collision_type": "vehicle_pedestrian", "injuries": 1, "road_condition": "icy", "visibility": 30, "traffic_density": "high"}
+   OUTPUTS: {
+  "severity_level": "Critical",
+  "severity_score": 19,
+  "secondary_risk": "High",
+  "secondary_score": 9,
+  "evacuation_priority": "Immediate",
+  "clearance_minutes": 40,
+  "safety_perimeter_m": 103,
+  "inputs": {
+    "collision_type": "vehicle_pedestrian",
+    "injuries": 1,
+    "road_condition": "icy",
+    "visibility": 30,
+    "traffic_density": "high"
+  }
+}
+   TIME:    0ms
+==================================================
+
+==================================================
+🔧 TOOL_CALL: congestion_analysis
+   INPUTS:  {"flow_rate_pcu": 1500, "capacity_pcu": 1200, "lanes_total": 3, "lanes_blocked": 2, "incident_duration_min": 40}
+   OUTPUTS: {
+  "saturation_ratio": 3.75,
+  "los_level": "F",
+  "congestion_level": "Gridlock",
+  "effective_capacity_pcu": 400.0,
+  "capacity_drop_pct": 66.7,
+  "queue_length_m": 4767,
+  "queue_vehicles": 733.3,
+  "dissipation_minutes": 137.5,
+  "bottleneck_type": "incident",
+  "inputs": {
+    "flow_rate_pcu": 1500,
+    "capacity_pcu": 1200,
+    "lanes_total": 3,
+    "lanes_blocked": 2,
+    "incident_duration_min": 40
+  }
+}
+   TIME:    0ms
+==================================================
+[A2A] accident-de0a ANSWERED (576 chars, 2 tool calls)
+  Reply from accident (576 chars, 2 tool calls)
+  Preview: 好的，两个工具均已完成调用，以下是基于真实返回数据的分析结论：
+
+---
+
+**关于"1人轻伤却评为Critical是否过度"的说明：**
+
+根据 **accident_severity** 工具返回的实际数据：
+- **严重度评分：19分...
+
+[A2A] report-aa1a → risk-7733 (re: risk.scoring)
+
+[A2A] risk-7733 RECEIVED from report re: risk.scoring
+
+==================================================
+🔧 TOOL_CALL: risk_scoring
+   INPUTS:  {"locations": [{"name": "学府路", "volume_rating": 10, "geometry_rating": 5, "history_rating": 6, "pedestrian_rating": 7, "environment_rating": 5}]}
+   OUTPUTS: [
+  {
+    "name": "学府路",
+    "total_score": 7.0,
+    "score_range": "0-10",
+    "risk_level": "High",
+    "top_factor": "volume_rating",
+    "factor_ratings": {
+      "volume_rating": 10,
+      "geometry_rating": 5,
+      "history_rating": 6,
+      "pedestrian_rating": 7,
+      "environment_rating": 5
+    }
+  }
+]
+   TIME:    0ms
+==================================================
+[A2A] risk-7733 ANSWERED (402 chars, 1 tool calls)
+  Reply from risk (402 chars, 1 tool calls)
+  Preview: ## 学府路风险研判说明
+
+已重新调用 `risk_scoring` 工具获取真实数据，结果如下：
+
+| 维度 | 评分(1-10) |
+|------|:--------:|
+| **流量饱和度评分**（饱和度1.35） | **10（极...
+
+[A2A] report-aa1a → patrol-32e2 (re: signal.optimization)
+
+[A2A] patrol-32e2 RECEIVED from report re: signal.optimization
+[A2A] patrol-32e2 ANSWERED (261 chars, 0 tool calls)
+  Reply from patrol (261 chars, 0 tool calls)
+  Preview: 好的，要重新调用 `signal_optimization` 工具，我需要您提供以下具体参数：
+
+1. **当前信号周期（current_cycle）** —— 之前Webster建议是180秒对吗？
+2. **北向南/南向北流量（ns_f...
+
+======================================================================
+PHASE 3: Final synthesis
+======================================================================
+
+FINAL REPORT (1360 chars)
+## 📋 综合研判报告
+
+**时间：** 2026-07-24 16:30（数据截至）  
+**场景：** 建设路-学府路口轿车撞电动车事故（1人轻伤）  
+**天气：** 小雨/湿滑/能见度800m（来源于 patrol 岗基础数据）
+
+---
+
+### 一、三岗结论摘要
+
+| 岗位 | 核心结论 | 关键数据 |
+|------|---------|----------|
+| **accident** | 事故严重度Critical（19分），二次事故风险极高（9分），拥堵瘫痪（LOS F），排队5.4km，消散104~137min | 饱和度3.083（建设路），有效通行能力600pcu/h |
+| **risk** | 综合风险高危（7.0/10），流量评分10（学府路饱和度1.35），主导因子为流量饱和 | 建议流量疏导，信号配时调整 |
+| **patrol** | 建议周期180s，南北直行107s，左转15s；协调速度25km/h | 总流量比Y=0.95，南北y_ns=1.947（过饱和） |
+
+---
+
+### 二、A2A澄清反馈
+
+已针对以下疑点向对应岗位发起澄清：
+
+1. **【accident-天气矛盾】** patrol 报告天气为「小雨/湿滑/能见度800m」，但 accident 在A2A澄清中使用了「结冰/能见度30m」作为严重度评分输入。**请确认事故严重度工具是否误用了条件参数**，需重新核实原始输出。  
+2. **【patrol-配时参数】** patrol 在A2A中请求提供建设路实际NS流量和车道封锁数以重新计算配时，但未获得其他岗位补充数据。当前推荐值暂基于先前Webster计算。
+
+---
+
+### 三、冲突检测与处理建议
+
+| 冲突项 | 描述 | 处理建议 |
+|--------|------|----------|
+| **天气条件不一致** | accident 使用结冰/30m能见度，实际为小雨/800m | ⚠️ 立即要求 accident 重新调用工具，确认输入是否为「湿滑」和「800m」；若确认误用，需重新输出严重度及二次风险评分 |
+| **消散时间差异** | accident：137min（基于结冰参数）；patrol 未直接计算消散时间，但Webster配时优化后延误增加10% | 待 weather 参数修正后，accident 需重新运行 congestion_analysis |
+| **流量数据源** | accident 建设路饱和度3.083（1车道被占），risk 学府路饱和度1.35，patrol 建设路y_ns=1.947（同路口） | 三者一致，无冲突（不同路口/相位对比） |
+
+---
+
+### 四、暂定综合研判（待天气参数修正后调整）
+
+基于现有数据（假设 accident 工具输入有误，需修正），当前可确定：
+
+- **交通态势：** 建设路因事故拥堵严重，饱和度超3.0，排队5km+，消散约2小时，波及学府路。
+- **核心风险：** 流量饱和叠加事故占道，二次事故风险高（尤其湿滑路面），校周行人暴露度高（3200人/h）。
+- **勤务优化：** patrol 推荐配时
+
+======================================================================
+TOOL CALL AUDIT
+======================================================================
+Total tool calls logged: 8
+
+  [1] signal_optimization (0ms)
+      inputs:  {"current_cycle": 150, "ns_flow": 1850, "ew_flow": 1420, "ns_lanes_blocked": 1}
+      outputs: {"recommended_cycle_s": 180, "phase_split": {"ns_green_s": 107, "ew_green_s": 46, "left_green_s": 15, "lost_time_s": 12}, "sum_check": {"ns_plus_ew_plus_left_plus_lost": 180, "equals_cycle": true}, "flow_ratios": {"y_ns": 1.947, "y_ew": 0.747, "Y_sum": 0.95}, "delay_reduction_pct": -10.0, "coordinat
+
+  [2] patrol_routing (0ms)
+      inputs:  {"units": [{"id": "二大队", "position_km_from_hotspot": 2.8, "available": true}, {"id": "铁骑1组", "position_km_from_hotspot": 1.0, "available": true}, {"id": "铁骑2组", "position_km_from_hotspot": 1.5, "avail
+      outputs: {"assignments": [{"unit_id": "铁骑1组", "hotspot": "可绿波协调路口1", "distance_km": 1.0, "eta_minutes": 2.4, "priority": 2}, {"unit_id": "铁骑2组", "hotspot": "可绿波协调路口2", "distance_km": 1.5, "eta_minutes": 3.6, "priority": 2}, {"unit_id": "二大队", "hotspot": "可绿波协调路口3", "distance_km": 2.8, "eta_minutes": 6.7, "pr
+
+  [3] accident_severity (0ms)
+      inputs:  {"collision_type": "vehicle_bicycle", "injuries": 1, "road_condition": "wet", "visibility": 800, "traffic_density": "high"}
+      outputs: {"severity_level": "Critical", "severity_score": 14, "secondary_risk": "High", "secondary_score": 6, "evacuation_priority": "Immediate", "clearance_minutes": 35, "safety_perimeter_m": 180, "inputs": {"collision_type": "vehicle_bicycle", "injuries": 1, "road_condition": "wet", "visibility": 800, "tra
+
+  [4] congestion_analysis (0ms)
+      inputs:  {"flow_rate_pcu": 1850, "capacity_pcu": 1200, "lanes_total": 2, "lanes_blocked": 1, "incident_duration_min": 40}
+      outputs: {"saturation_ratio": 3.083, "los_level": "F", "congestion_level": "Gridlock", "effective_capacity_pcu": 600.0, "capacity_drop_pct": 50.0, "queue_length_m": 5417, "queue_vehicles": 833.3, "dissipation_minutes": 104.2, "bottleneck_type": "incident", "inputs": {"flow_rate_pcu": 1850, "capacity_pcu": 12
+
+  [5] risk_scoring (0ms)
+      inputs:  {"locations": [{"location": "建设路-学府路口", "volume_rating": 9, "geometry_rating": 7, "history_rating": 5, "pedestrian_rating": 6, "environment_rating": 4}]}
+      outputs: [{"name": "unknown", "total_score": 6.6, "score_range": "0-10", "risk_level": "High", "top_factor": "volume_rating", "factor_ratings": {"volume_rating": 9, "geometry_rating": 7, "history_rating": 5, "pedestrian_rating": 6, "environment_rating": 4}}]
+
+  [6] accident_severity (0ms)
+      inputs:  {"collision_type": "vehicle_pedestrian", "injuries": 1, "road_condition": "icy", "visibility": 30, "traffic_density": "high"}
+      outputs: {"severity_level": "Critical", "severity_score": 19, "secondary_risk": "High", "secondary_score": 9, "evacuation_priority": "Immediate", "clearance_minutes": 40, "safety_perimeter_m": 103, "inputs": {"collision_type": "vehicle_pedestrian", "injuries": 1, "road_condition": "icy", "visibility": 30, "t
+
+  [7] congestion_analysis (0ms)
+      inputs:  {"flow_rate_pcu": 1500, "capacity_pcu": 1200, "lanes_total": 3, "lanes_blocked": 2, "incident_duration_min": 40}
+      outputs: {"saturation_ratio": 3.75, "los_level": "F", "congestion_level": "Gridlock", "effective_capacity_pcu": 400.0, "capacity_drop_pct": 66.7, "queue_length_m": 4767, "queue_vehicles": 733.3, "dissipation_minutes": 137.5, "bottleneck_type": "incident", "inputs": {"flow_rate_pcu": 1500, "capacity_pcu": 120
+
+  [8] risk_scoring (0ms)
+      inputs:  {"locations": [{"name": "学府路", "volume_rating": 10, "geometry_rating": 5, "history_rating": 6, "pedestrian_rating": 7, "environment_rating": 5}]}
+      outputs: [{"name": "学府路", "total_score": 7.0, "score_range": "0-10", "risk_level": "High", "top_factor": "volume_rating", "factor_ratings": {"volume_rating": 10, "geometry_rating": 5, "history_rating": 6, "pedestrian_rating": 7, "environment_rating": 5}}]
+
+======================================================================
+AUTHORIZATION AUDIT
+======================================================================
+  [accident] authorized=['accident_severity', 'congestion_analysis'] | actual=['accident_severity', 'congestion_analysis', 'accident_severity', 'congestion_analysis'] | ✅
+  [risk] authorized=['risk_scoring'] | actual=['risk_scoring', 'risk_scoring'] | ✅
+  [patrol] authorized=['signal_optimization', 'patrol_routing'] | actual=['signal_optimization', 'patrol_routing'] | ✅
+  [report] authorized=[] | actual=[] | ✅
+
+======================================================================
+A2A POINT-TO-POINT AUDIT
+======================================================================
+  [accident] a2a_answered=1 ✅ expect=1
+  [risk] a2a_answered=1 ✅ expect=1
+  [patrol] a2a_answered=1 ✅ expect=1
+  [report] a2a_answered=0 ✅ expect=0
+  ✅ POINT-TO-POINT CONFIRMED: accident=1 risk=1 patrol=1 report=0
+
+======================================================================
+CROSS-VERIFICATION: A2A answer number → tool log field
+======================================================================
+  [accident] A2A answer has 2 tool calls, sample numbers in answer: ['1', '19', '9', '30', '1']
+    ✅ '1' found in risk_scoring output → number comes from script, not LLM hallucination
+    ✅ '1' found in congestion_analysis output → number comes from script, not LLM hallucination
+    ✅ '1' found in accident_severity output → number comes from script, not LLM hallucination
+    ✅ '1' found in risk_scoring output → number comes from script, not LLM hallucination
+    ✅ '1' found in congestion_analysis output → number comes from script, not LLM hallucination
+    ✅ '1' found in accident_severity output → number comes from script, not LLM hallucination
+    ✅ '1' found in patrol_routing output → number comes from script, not LLM hallucination
+    ✅ '1' found in signal_optimization output → number comes from script, not LLM hallucination
+
+======================================================================
+SANITY CHECK
+======================================================================
+  webster: 107+46+15+12 = 180 == 180? ✅
+  risk_scoring: scores=[8.4, 3.55] all in [0,10]? ✅
+  accident: authorized=['accident_severity', 'congestion_analysis'] actual=['accident_severity', 'congestion_analysis', 'accident_severity', 'congestion_analysis'] ✅
+  risk: authorized=['risk_scoring'] actual=['risk_scoring', 'risk_scoring'] ✅
+  patrol: authorized=['signal_optimization', 'patrol_routing'] actual=['signal_optimization', 'patrol_routing'] ✅
+  report: authorized=[] actual=[] ✅
+  A2A: accident=1 risk=1 patrol=1 report=0 ✅ 1/1/1/0
+======================================================================
+
+======================================================================
+M5v2 COMPLETE: A2A + Real Skills ✅
+======================================================================

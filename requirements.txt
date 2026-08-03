@@ -1,0 +1,8 @@
+# 在 Python 3.12 上验证通过
+# 安装：pip install -r requirements.txt -i https://pypi.org/simple
+
+agentscope==2.0.5      # M1 的多智能体运行时
+openai==2.48.0         # DeepSeek 兼容 OpenAI 接口，用于 function calling
+nats-py==2.15.0        # M2 起的消息总线（发布/订阅、点对点）
+redis==8.0.1           # M3 起的智能体状态持久化与能力索引
+PyYAML==6.0.2          # 解析 SKILL.md 的 front-matter

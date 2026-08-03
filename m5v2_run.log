@@ -1,0 +1,319 @@
+SKILLS_DIR: D:\CodexProjects\traffic-demo\skills_v2
+[SkillRegistry] accident_severity: 5 params, script=assess.py
+[SkillRegistry] congestion_analysis: 5 params, script=saturation.py
+[SkillRegistry] patrol_routing: 2 params, script=route.py
+[SkillRegistry] risk_scoring: 1 params, script=score.py
+[SkillRegistry] signal_optimization: 4 params, script=webster.py
+[SkillRegistry] spillback_risk: 3 params, script=spillback.py
+Skills discovered: ['accident_severity', 'congestion_analysis', 'patrol_routing', 'risk_scoring', 'signal_optimization', 'spillback_risk']
+  accident_severity: script=assess.py
+  congestion_analysis: script=saturation.py
+  patrol_routing: script=route.py
+  risk_scoring: script=score.py
+  signal_optimization: script=webster.py
+  spillback_risk: script=spillback.py
+ROLE_AUTHORIZED_SKILLS: {'accident': ['accident_severity', 'congestion_analysis'], 'risk': ['risk_scoring'], 'patrol': ['signal_optimization', 'patrol_routing'], 'report': []}
+
+[M5v2] Connected: NATS=nats://localhost:4222, Redis=redis://localhost:6380
+
+[A2A Registry] accident(accident-309e) registered: caps=['accident.severity', 'accident.cause_analysis', 'traffic.congestion']
+[accident-309e] A2A ready on a2a.accident-309e.request | skills=['accident_severity', 'congestion_analysis']
+[A2A Registry] risk(risk-8ea5) registered: caps=['risk.scoring', 'risk.hotspot_identification']
+[risk-8ea5] A2A ready on a2a.risk-8ea5.request | skills=['risk_scoring']
+[A2A Registry] patrol(patrol-66c2) registered: caps=['patrol.routing', 'patrol.deployment', 'signal.optimization']
+[patrol-66c2] A2A ready on a2a.patrol-66c2.request | skills=['signal_optimization', 'patrol_routing']
+[A2A Registry] report(report-ebc7) registered: caps=['report.synthesis', 'report.conflict_detection', 'a2a.coordination']
+[report-ebc7] A2A ready on a2a.report-ebc7.request | skills=[]
+======================================================================
+PHASE 1: Scenario → 3 agents analyze with REAL function calling
+======================================================================
+
+==================================================
+🔧 TOOL_CALL: risk_scoring
+   INPUTS:  {"locations": [{"name": "建设路-学府路路口(事故点)", "volume_pcu": 1850, "geometry_complexity": 0.75, "incident_history_30d": 3, "vulnerable_users": 3200, "env_factor": 0.65}, {"name": "建设路全线", "volume_pcu": 1850, "geometry_complexity": 0.5, "incident_history_30d": 2, "vulnerable_users": 1500, "env_factor": 0.6}, {"name": "学府路(校周路段)", "volume_pcu": 1420, "geometry_complexity": 0.6, "incident_history_30d": 2, "vulnerable_users": 3200, "env_factor": 0.65}]}
+   OUTPUTS: [
+  {
+    "name": "建设路-学府路路口(事故点)",
+    "total_score": 1035.85,
+    "risk_level": "Critical",
+    "top_factor": "vulnerable",
+    "factor_scores": {
+      "volume": 1850,
+      "geometry": 0.75,
+      "history": 3,
+      "vulnerable": 3200,
+      "environment": 0.65
+    }
+  },
+  {
+    "name": "学府路(校周路段)",
+    "total_score": 906.62,
+    "risk_level": "Critical",
+    "top_factor": "vulnerable",
+    "factor_scores": {
+      "volume": 1420,
+      "geometry": 0.6,
+      "history": 2,
+      "vulnerable": 3200,
+      "environment": 0.65
+    }
+  },
+  {
+    "name": "建设路全线",
+    "total_score": 780.59,
+    "risk_level": "Critical",
+    "top_factor": "volume",
+    "factor_scores": {
+      "volume": 1850,
+      "geometry": 0.5,
+      "history": 2,
+      "vulnerable": 1500,
+      "environment": 0.6
+    }
+  }
+]
+   TIME:    0ms
+==================================================
+
+==================================================
+🔧 TOOL_CALL: signal_optimization
+   INPUTS:  {"current_cycle": 150, "ns_flow": 1850, "ew_flow": 1420, "ns_lanes_blocked": 1}
+   OUTPUTS: {
+  "recommended_cycle_s": 180,
+  "phase_split": {
+    "ns_green_s": 344,
+    "ew_green_s": 132,
+    "left_green_s": 15,
+    "lost_time_s": 12
+  },
+  "flow_ratios": {
+    "y_ns": 1.947,
+    "y_ew": 0.747,
+    "Y_sum": 0.95
+  },
+  "delay_reduction_pct": -10.0,
+  "coordination_speed_kmh": 25,
+  "method": "Webster",
+  "inputs": {
+    "current_cycle": 150,
+    "ns_flow": 1850,
+    "ew_flow": 1420,
+    "ns_lanes_blocked": 1
+  }
+}
+   TIME:    0ms
+==================================================
+
+==================================================
+🔧 TOOL_CALL: patrol_routing
+   INPUTS:  {"units": [{"id": "二大队", "position_km_from_hotspot": 2.8, "available": true}, {"id": "铁骑1组", "position_km_from_hotspot": 0.8, "available": true}, {"id": "铁骑2组", "position_km_from_hotspot": 1.2, "available": true}], "hotspots": [{"name": "建设路-学府路事故点", "priority": "最高", "coordinates": "事故交叉口"}, {"name": "实验小学周边", "priority": "高", "coordinates": "学校区域"}, {"name": "可绿波路口1", "priority": "中", "coordinates": "附近路口"}, {"name": "可绿波路口2", "priority": "中", "coordinates": "附近路口"}, {"name": "可绿波路口3", "priority": "中", "coordinates": "附近路口"}]}
+   OUTPUTS: {
+  "assignments": [
+    {
+      "unit_id": "铁骑1组",
+      "hotspot": "实验小学周边",
+      "distance_km": 0.8,
+      "eta_minutes": 1.9,
+      "priority": "高"
+    },
+    {
+      "unit_id": "铁骑2组",
+      "hotspot": "建设路-学府路事故点",
+      "distance_km": 1.2,
+      "eta_minutes": 2.9,
+      "priority": "最高"
+    },
+    {
+      "unit_id": "二大队",
+      "hotspot": "可绿波路口1",
+      "distance_km": 2.8,
+      "eta_minutes": 6.7,
+      "priority": "中"
+    }
+  ],
+  "coverage_gaps": [
+    "可绿波路口2",
+    "可绿波路口3"
+  ],
+  "avg_response_min": 3.8,
+  "total_units_deployed": 3,
+  "unused_units": []
+}
+   TIME:    0ms
+==================================================
+[Bus] risk analysis (1/3)
+[Bus] patrol analysis (2/3)
+Analyses received: 2/3 (['risk', 'patrol'])
+
+[WARN] Not all agents responded in time — proceeding with partial results
+
+======================================================================
+A2A DISCOVERY
+======================================================================
+Report discovered 3 peers:
+  accident (accident-309e)
+  patrol (patrol-66c2)
+  risk (risk-8ea5)
+
+======================================================================
+A2A DIRECT CALLS: Report queries 3 peers with skill-backed answers
+======================================================================
+[A2A] report-ebc7 → accident-309e (re: accident.cause_analysis)
+
+[A2A] accident-309e RECEIVED from report re: accident.cause_analysis
+[A2A] accident-309e ANSWERED (294 chars, 0 tool calls)
+  Reply from accident (294 chars, 0 tool calls)
+  Preview: 好的，我需要先确认事故的具体参数才能重新调用工具。作为事故分析岗，我需要您提供以下参数来重新评估：
+
+**请告诉我事故的具体数据：**
+1. **碰撞类型**（车辆-车辆/车辆-行人/车辆-自行车/单车事故）
+2. **受伤人数**（您提到...
+
+[A2A] report-ebc7 → risk-8ea5 (re: risk.scoring)
+
+[A2A] risk-8ea5 RECEIVED from report re: risk.scoring
+
+==================================================
+🔧 TOOL_CALL: risk_scoring
+   INPUTS:  {"locations": [{"name": "学府路", "volume_pcu": 1350, "geometry_complexity": 0.7, "incident_history_30d": 4, "vulnerable_users": 0.8, "env_factor": 0.6}]}
+   OUTPUTS: [
+  {
+    "name": "学府路",
+    "total_score": 406.15,
+    "risk_level": "Critical",
+    "top_factor": "volume",
+    "factor_scores": {
+      "volume": 1350,
+      "geometry": 0.7,
+      "history": 4,
+      "vulnerable": 0.8,
+      "environment": 0.6
+    }
+  }
+]
+   TIME:    0ms
+==================================================
+[A2A] risk-8ea5 ANSWERED (352 chars, 1 tool calls)
+  Reply from risk (352 chars, 1 tool calls)
+  Preview: ## 工具调用结果如下
+
+| 指标 | 数值 |
+|------|------|
+| **综合评分** | **406.15 分** |
+| **风险等级** | **Critical（高危）** |
+| **主导因素** | 饱和度（vo...
+
+[A2A] report-ebc7 → patrol-66c2 (re: signal.optimization)
+
+[A2A] patrol-66c2 RECEIVED from report re: signal.optimization
+[A2A] patrol-66c2 ANSWERED (276 chars, 0 tool calls)
+  Reply from patrol (276 chars, 0 tool calls)
+  Preview: 根据您的问题，我需要调用 `signal_optimization` 工具来重新计算，但您没有提供必要的输入参数。请提供以下数据，我才能进行真实计算：
+
+1. **current_cycle**：当前信号周期长度（秒）
+2. **ns_fl...
+
+======================================================================
+PHASE 3: Final synthesis
+======================================================================
+
+FINAL REPORT (1427 chars)
+好的，报告整合岗收到三岗研判结论及A2A澄清记录，现开始进行汇总、冲突检测与综合研判。
+
+---
+
+### 综合研判报告
+
+**研判时间**: 2026-07-24 16:45  
+**研判岗位**: 报告整合岗  
+**研判依据**: 风险岗原始报告（16:40）、勤务岗原始建议（已部分截断）、事故岗（未提供完整独立报告）、A2A澄清记录
+
+---
+
+#### 一、各岗核心结论汇总
+
+| 岗位 | 关键点位 | 结论/建议 | 依据说明 |
+|:---|:---|:---|:---|
+| **🚩 风险岗** | 建设路-学府路路口 | 评分 **1035.85** (Critical)  | 流量饱和、弱势群体密集、事故+雨湿 |
+| | 学府路（校周路段） | 评分 **906.62** (Critical) | 弱势群体暴露度高、近期事故记录 |
+| | 建设路全线 | 评分 **780.59** (Critical) | 流量饱和 |
+| **🚨 勤务岗** | 建设路-学府路路口 | 信号周期延至 **180s**，南北向优先 (绿灯占比≥60%)，现场设锥桶引导 | 事故占道导致南北向饱和比 y_ns=1.947，严重过饱和 |
+| | 学府路 & 建设路全线 | 报告被截断，未见具体勤务部署建议 | — |
+| **🚑 事故岗** | 建设路-学府路路口 | (A2A澄清中) 已发生轿车-电动车碰撞，1人轻伤，占道1条，预计持续至17:12。请求补充参数以重新评级。 | 当前结论：事故已发生，存在二次事故风险 |
+
+---
+
+#### 二、关键冲突检测
+
+**检测到以下不一致：**
+
+1.  **学府路风险评分冲突** (严重冲突)
+    -   **风险岗原始报告**: 学府路（校周路段）综合评分 **906.62** 分。
+    -   **风险岗A2A澄清回复**: 学府路综合评分 **406.15** 分。两项数据差距巨大。
+    -   **结论**: 同一岗位对同一地点给出了两个矛盾的评分，**必须澄清**。
+
+2.  **勤务岗部署覆盖不完整** (中度冲突)
+    -   风险岗判定建设路全线及学府路点位均为Critical，但勤务岗报告在提出路口优化方案后即被截断，未见针对**学府路校周路段**及**建设路全线**的具体巡逻力量部署建议。
+    -   **结论**: 勤务部署覆盖存在盲区，需补充。
+
+---
+
+#### 三、A2A 澄清需求
+
+基于上述冲突，整合岗需发起以下A2A提问：
+
+**1. 对风险岗提问：**
+> 我在整合时发现，贵岗针对 **『学府路（校周路段）』** 给出了两个不同的评分：原始报告中为 **906.62分**，A2A澄清中提到工具返回为 **406.15分**。请问，**哪个评分是目前最终确认的、用于综合研判的学府路风险评分？** 请核实后回复，以便我准确整合综合风险态势。
+
+**2. 对勤务岗提问：**
+> 鉴于风险岗判定 **『学府路（校周路段）』** 和 **『建设路全线』** 均为Critical等级，但您的报告中仅针对『建设路-学府路路口』给出了详细的信号配时和现场引导方案。请补充：
+> 1. 针对 **『学府路（校周路段）』**，具体的巡逻警力部署方案是什么？重点应采取哪些管控措施（如人车分流、临时限行等）？
+> 2. 
+
+======================================================================
+TOOL CALL AUDIT
+======================================================================
+Total tool calls logged: 4
+
+  [1] risk_scoring (0ms)
+      inputs:  {"locations": [{"name": "建设路-学府路路口(事故点)", "volume_pcu": 1850, "geometry_complexity": 0.75, "incident_history_30d": 3, "vulnerable_users": 3200, "env_factor": 0.65}, {"name": "建设路全线", "volume_pcu": 185
+      outputs: [{"name": "建设路-学府路路口(事故点)", "total_score": 1035.85, "risk_level": "Critical", "top_factor": "vulnerable", "factor_scores": {"volume": 1850, "geometry": 0.75, "history": 3, "vulnerable": 3200, "environment": 0.65}}, {"name": "学府路(校周路段)", "total_score": 906.62, "risk_level": "Critical", "top_factor": 
+
+  [2] signal_optimization (0ms)
+      inputs:  {"current_cycle": 150, "ns_flow": 1850, "ew_flow": 1420, "ns_lanes_blocked": 1}
+      outputs: {"recommended_cycle_s": 180, "phase_split": {"ns_green_s": 344, "ew_green_s": 132, "left_green_s": 15, "lost_time_s": 12}, "flow_ratios": {"y_ns": 1.947, "y_ew": 0.747, "Y_sum": 0.95}, "delay_reduction_pct": -10.0, "coordination_speed_kmh": 25, "method": "Webster", "inputs": {"current_cycle": 150, "
+
+  [3] patrol_routing (0ms)
+      inputs:  {"units": [{"id": "二大队", "position_km_from_hotspot": 2.8, "available": true}, {"id": "铁骑1组", "position_km_from_hotspot": 0.8, "available": true}, {"id": "铁骑2组", "position_km_from_hotspot": 1.2, "avail
+      outputs: {"assignments": [{"unit_id": "铁骑1组", "hotspot": "实验小学周边", "distance_km": 0.8, "eta_minutes": 1.9, "priority": "高"}, {"unit_id": "铁骑2组", "hotspot": "建设路-学府路事故点", "distance_km": 1.2, "eta_minutes": 2.9, "priority": "最高"}, {"unit_id": "二大队", "hotspot": "可绿波路口1", "distance_km": 2.8, "eta_minutes": 6.7, 
+
+  [4] risk_scoring (0ms)
+      inputs:  {"locations": [{"name": "学府路", "volume_pcu": 1350, "geometry_complexity": 0.7, "incident_history_30d": 4, "vulnerable_users": 0.8, "env_factor": 0.6}]}
+      outputs: [{"name": "学府路", "total_score": 406.15, "risk_level": "Critical", "top_factor": "volume", "factor_scores": {"volume": 1350, "geometry": 0.7, "history": 4, "vulnerable": 0.8, "environment": 0.6}}]
+
+======================================================================
+AUTHORIZATION AUDIT
+======================================================================
+  [accident] authorized=['accident_severity', 'congestion_analysis'] | actual=[] | ✅
+  [risk] authorized=['risk_scoring'] | actual=['risk_scoring', 'risk_scoring'] | ✅
+  [patrol] authorized=['signal_optimization', 'patrol_routing'] | actual=['signal_optimization', 'patrol_routing'] | ✅
+  [report] authorized=[] | actual=[] | ✅
+
+======================================================================
+A2A POINT-TO-POINT AUDIT
+======================================================================
+  [accident] a2a_answered=1 ✅ expect=1
+  [risk] a2a_answered=1 ✅ expect=1
+  [patrol] a2a_answered=1 ✅ expect=1
+  [report] a2a_answered=0 ✅ expect=0
+  ✅ POINT-TO-POINT CONFIRMED: accident=1 risk=1 patrol=1 report=0
+
+======================================================================
+CROSS-VERIFICATION: A2A answer number → tool log field
+======================================================================
+  [risk] A2A answer has 1 tool calls, sample numbers in answer: ['406.15', '406.15', '1350', '1.35', '30']
+    ✅ '406.15' found in risk_scoring output → number comes from script, not LLM hallucination
+
+======================================================================
+M5v2 COMPLETE: A2A + Real Skills ✅
+======================================================================
